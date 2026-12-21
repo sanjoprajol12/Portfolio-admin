@@ -1,0 +1,42 @@
+# Netlify build configuration for the admin portal (portal.prajwalsainju.com.np)
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# The portfolio site runs the API. Forwarding it keeps the session and CSRF cookies
+# first-party on this domain, so the browser never makes a cross-origin call.
+[[redirects]]
+  from   = "/api/*"
+  to     = "https://prajwalsainju.com.np/api/:splat"
+  status = 200
+
+# The default profile photo shown in the Hero form
+[[redirects]]
+  from   = "/images/*"
+  to     = "https://prajwalsainju.com.np/images/:splat"
+  status = 200
+
+# Client-side routes (/projects, /login, ...) all load the app; built files are served as-is
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Vuetify sets inline styles at runtime; the font comes from Google Fonts
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
