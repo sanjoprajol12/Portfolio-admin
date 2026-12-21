@@ -14,7 +14,7 @@ export default class AuthService extends BaseAPIService {
     super('auth')
   }
 
-  login(credentials: UserCredentials) {
+  login(credentials: UserCredentials & { recaptchaToken?: string }) {
     return this.post<LoginResponse>(credentials, 'login')
   }
 

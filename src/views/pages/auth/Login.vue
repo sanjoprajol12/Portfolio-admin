@@ -4,6 +4,7 @@ import type { UserCredentials } from '@/types/portfolio'
 import { VNodeRenderer } from '@/core/components/VNodeRenderer'
 import { rules } from '@/composable/validation/useRules'
 import { appConfig } from '@themeConfig'
+import { getRecaptchaToken } from '@/utils/recaptcha'
 
 const authStore = useAuthStore()
 const route = useRoute()
@@ -32,6 +33,9 @@ const formValidationRules = {
 }
 
 const { validationErrors, touch, hasError } = useFormValidation(formValidationRules, userCredentials)
+
+// Loads the bot check early, so Google can score the visit and signing in does not wait for it
+onMounted(() => getRecaptchaToken('login_page'))
 
 async function submitLogin() {
   touch()
@@ -422,5 +426,12 @@ function toggleRecoveryCode() {
   font-weight: 600;
   letter-spacing: 0.273px;
   line-height: normal;
+}
+</style>
+
+<style lang="scss">
+// Google's badge stays in the page after signing in; show it only on the sign-in screens
+body:not(:has(.auth-wrapper)) .grecaptcha-badge {
+  visibility: hidden !important;
 }
 </style>

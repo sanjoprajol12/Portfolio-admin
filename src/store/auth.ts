@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import AuthService from '@/services/portfolio/AuthService'
 import type { AuthUser, UserCredentials } from '@/types/portfolio'
+import { getRecaptchaToken } from '@/utils/recaptcha'
 
 export const useAuthStore = defineStore('auth', () => {
   const errors = ref<string[]>([])
@@ -43,7 +44,7 @@ export const useAuthStore = defineStore('auth', () => {
   // Returns 'mfa' when the account needs a two-step code before it is signed in
   const login = async (credentials: UserCredentials): Promise<boolean | 'mfa'> => {
     try {
-      const response = await authService.login(credentials)
+      const response = await authService.login({ ...credentials, recaptchaToken: await getRecaptchaToken('login') })
 
       if ('mfaToken' in response) {
         pendingMfaToken.value = response.mfaToken
